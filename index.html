@@ -23,7 +23,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;h
 nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:18px}
 nav a:hover{color:var(--text)}
 @media(max-width:640px){nav a:not(.cta){display:none}}
-.hero{padding:56px 0 28px}
+.hero{padding:36px 0 8px}
 .hero h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:-.03em}
 .hero h1 span{background:linear-gradient(90deg,var(--water),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--muted);max-width:640px;font-size:17px;margin:0 0 18px}
@@ -65,7 +65,8 @@ input[type=range]{width:100%;accent-color:var(--water)}
 .two{grid-template-columns:1.4fr 1fr}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 svg text{font-family:inherit}
-.act{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.act{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+@media(max-width:900px){.act{grid-template-columns:repeat(3,1fr)}}
 .dev{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:13px}
 .dev .ic{font-size:26px;display:block;margin-bottom:4px;filter:grayscale(1) opacity(.45);transition:.3s}
 .dev .st{display:block;color:var(--muted);font-weight:700;margin-top:2px}
@@ -74,7 +75,7 @@ svg text{font-family:inherit}
 .dev.on .st{color:var(--text)}
 .dev.siren.on .ic{animation:shake .4s infinite}
 @keyframes shake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
-.log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#070c17;border:1px solid var(--line);border-radius:12px;padding:10px;height:220px;overflow:auto}
+.log{height:180px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#070c17;border:1px solid var(--line);border-radius:12px;padding:10px;overflow:auto}
 .log div{white-space:nowrap;padding:2px 0;border-bottom:1px dashed #141d31}
 .log .t{color:#64748b}.log .tp{color:var(--accent)}.log .al{color:var(--amaran)}
 .arch{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
@@ -97,6 +98,17 @@ th{color:var(--muted);font-weight:600}
 .pill{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:24px 0 40px;margin-top:20px}
 .note{font-size:13px;color:var(--muted)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn.big{padding:13px 18px;font-size:16px;border-radius:12px}
+.btn.primary{background:linear-gradient(90deg,var(--water),var(--accent));color:#06121f;border:0}
+.card.play{border:2px solid var(--water);box-shadow:0 0 0 4px rgba(56,189,248,.12)}
+.card.play h3{color:var(--water)}
+.dev{cursor:pointer;user-select:none;position:relative}
+.dev:hover{border-color:var(--accent)}
+.dev .ov{position:absolute;top:6px;right:8px;font-size:10px;font-weight:800;color:var(--accent);display:none}
+.dev.manual .ov{display:block}
+.dev.manual{border-style:dashed;border-color:var(--accent)}
+.hint{background:#1a1440;border:1px solid #3b2f7a;color:#d6ccff;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -110,11 +122,15 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <h1>Air naik? <span>Siren bunyi dulu.</span></h1>
     <p>BanjirWatch ni projek IoT amaran banjir yang 100% maya. Tak payah beli sensor: main slider, tekan "Ribut Datang", dan tengok sistem buat keputusan sendiri, macam IoT betul.</p>
     <div class="chips"><span class="chip">Sensor paras air</span><span class="chip">Sensor hujan</span><span class="chip">Siren + lampu amaran</span><span class="chip">Pam air auto</span><span class="chip">Mesej ala MQTT</span><span class="chip">Cisco Packet Tracer</span><span class="chip">Wokwi ESP32</span></div>
+    <div class="cta">
+      <a class="btn big primary" href="#dashboard" style="text-decoration:none">🎮 Cuba kawal sekarang</a>
+      <button class="btn big warn" id="heroStorm">⛈️ Terus buat ribut</button>
+    </div>
   </div>
 
   <section id="dashboard">
     <h2>Dashboard live · Taman Seri Sungai</h2>
-    <p class="sub">Data datang dari sensor simulasi setiap 1 saat. Mod Auto = cuaca bergerak sendiri. Mod Manual = kau yang kawal.</p>
+    <p class="sub">Data datang dari sensor simulasi setiap 1 saat (masa dipercepatkan supaya cepat nampak). Mod Auto = cuaca bergerak sendiri. Mod Manual = kau yang kawal.</p>
 
     <div class="statusbar s1" id="statusbar">
       <div class="dot"></div>
@@ -122,8 +138,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     </div>
 
     <div class="grid dash">
-      <div class="card">
-        <h3>Panel sensor</h3>
+      <div class="card play">
+        <h3>🎮 Panel kawalan · cuba sini!</h3>
+        <div class="hint">1) Tekan <b>Ribut datang</b> 2) Tengok tahap naik 3) Klik siren / pam / lampu di bawah untuk kawal sendiri.</div>
         <div class="mode"><button id="mAuto" class="on">Auto</button><button id="mMan">Manual</button></div>
         <div class="ctrl">
           <label>Hujan <b id="rainV">0 mm/j</b></label>
@@ -166,21 +183,22 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
             <svg id="scene" viewBox="0 0 300 220" width="100%" role="img" aria-label="Gambar sungai dan rumah"></svg>
           </div>
         </div>
+        <div style="margin-top:16px"><div class="card play">
+        <h3>🕹️ Aktuator · klik untuk kawal manual</h3>
+        <p class="note" style="margin:-4px 0 12px">Klik sekali = ON, dua kali = OFF, tiga kali = balik AUTO (sistem yang decide).</p>
+        <div class="act">
+          <div class="dev" id="dLight" tabindex="0" role="button"><span class="ov">MANUAL</span><span class="ic">🚦</span>Lampu amaran<span class="st" id="sLight">HIJAU</span></div>
+          <div class="dev siren" id="dSiren" tabindex="0" role="button"><span class="ov">MANUAL</span><span class="ic">🚨</span>Siren<span class="st">OFF</span></div>
+          <div class="dev" id="dPump" tabindex="0" role="button"><span class="ov">MANUAL</span><span class="ic">⚙️</span>Pam air<span class="st">OFF</span></div>
+          <div class="dev" id="dGate" tabindex="0" role="button"><span class="ov">MANUAL</span><span class="ic">🚧</span>Palang jalan<span class="st">BUKA</span></div>
+          <div class="dev" id="dSms" tabindex="0" role="button"><span class="ov">MANUAL</span><span class="ic">📲</span>Notifikasi<span class="st">OFF</span></div>
+          <div class="dev on" id="dNet"><span class="ic">📡</span>Gateway<span class="st">ONLINE</span></div>
+        </div>
+      </div></div>
       </div>
     </div>
 
-    <div class="grid two" style="margin-top:16px">
-      <div class="card">
-        <h3>Aktuator (benda yang sistem kawal)</h3>
-        <div class="act">
-          <div class="dev" id="dLight"><span class="ic">🚦</span>Lampu amaran<span class="st" id="sLight">HIJAU</span></div>
-          <div class="dev siren" id="dSiren"><span class="ic">🚨</span>Siren<span class="st">OFF</span></div>
-          <div class="dev" id="dPump"><span class="ic">⚙️</span>Pam air<span class="st">OFF</span></div>
-          <div class="dev" id="dGate"><span class="ic">🚧</span>Palang jalan<span class="st">BUKA</span></div>
-          <div class="dev" id="dSms"><span class="ic">📲</span>Notifikasi<span class="st">OFF</span></div>
-          <div class="dev on" id="dNet"><span class="ic">📡</span>Gateway<span class="st">ONLINE</span></div>
-        </div>
-      </div>
+    <div style="margin-top:16px">
       <div class="card">
         <h3>Log mesej MQTT</h3>
         <div class="log" id="log"></div>
@@ -304,6 +322,19 @@ while True:
   const st = {mode:"auto", level:88, rain:6, target:6, hist:[], tier:-1, tick:0};
   for (let i=0;i<60;i++) st.hist.push(st.level);
 
+  const ov = {};
+  const NAMES = {dLight:"lampu",dSiren:"siren",dPump:"pam",dGate:"palang",dSms:"notifikasi"};
+  Object.keys(NAMES).forEach(id => {
+    const el = $(id);
+    const cyc = () => {
+      ov[id] = ov[id]===undefined ? true : ov[id]===true ? false : undefined;
+      const v = ov[id]===undefined ? "AUTO" : ov[id] ? "ON" : "OFF";
+      log("banjirwatch/taman-seri/kawal", JSON.stringify({peranti:NAMES[id],arahan:v}), v!=="AUTO");
+      render();
+    };
+    el.onclick = cyc;
+    el.onkeydown = e => { if (e.key==="Enter"||e.key===" ") { e.preventDefault(); cyc(); } };
+  });
   const tierOf = p => p>=250?3:p>=200?2:p>=150?1:0;
 
   // log
@@ -323,6 +354,7 @@ while True:
   $("rain").oninput = e => { st.rain = st.target = +e.target.value; };
   $("level").oninput = e => { setMode("manual"); st.level = +e.target.value; };
   $("storm").onclick = () => { setMode("auto"); st.target = 70; log("banjirwatch/cuaca","{\"event\":\"ribut\",\"hujan\":\"lebat\"}",true); };
+  $("heroStorm").onclick = () => { $("storm").click(); $("dashboard").scrollIntoView({behavior:"smooth"}); };
   $("dry").onclick = () => { setMode("auto"); st.target = 0; log("banjirwatch/cuaca","{\"event\":\"cerah\"}"); };
   $("reset").onclick = () => { setMode("auto"); st.level=88; st.rain=st.target=6; st.hist=st.hist.map(()=>88); st.tick=0; };
   $("thr").onchange = () => { $("thrV").textContent = $("thr").selectedOptions[0].text.split(" ")[0]; st.tier=-1; };
@@ -371,20 +403,29 @@ while True:
       <text x="8" y="214" fill="#e2e8f0" font-size="11" font-weight="700">${Math.round(st.level)} cm</text>`;
   }
 
-  function setDev(id, on, label){ const d=$(id); d.classList.toggle("on",on); d.querySelector(".st").textContent=label; }
+  function setDev(id, on, label, offLabel){
+    const d=$(id), m = ov[id]!==undefined;
+    if (m) on = ov[id];
+    d.classList.toggle("on",on); d.classList.toggle("manual",m);
+    d.querySelector(".st").textContent = on ? label : offLabel;
+  }
 
   function step(){
     st.tick++;
     if (st.mode === "auto"){
       st.rain += (st.target - st.rain)*0.15 + (Math.random()-.5)*2;
       st.rain = Math.max(0, Math.min(80, st.rain));
-      const pumpOn = st.level >= 200;
+      const pumpOn = ov.dPump!==undefined ? ov.dPump : st.level >= 200;
       st.level += st.rain*0.08 - (st.level-40)*0.01 - (pumpOn?1.5:0) + (Math.random()-.5)*0.6;
       st.level = Math.max(40, Math.min(MAX, st.level));
       $("rain").value = Math.round(st.rain);
       $("level").value = Math.round(st.level);
     }
     st.hist.push(st.level); st.hist.shift();
+    render(true);
+  }
+
+  function render(fromTick){
 
     const tier = tierOf(st.level), L = LV[tier];
     const rate = st.tick < 10 ? 0 : (st.hist[59]-st.hist[49])*6; // cm/min from last 10 s
@@ -400,16 +441,17 @@ while True:
     const sb = $("statusbar"); sb.className = "statusbar s"+(tier+1);
     $("lvl").textContent = L.n; $("msg").textContent = L.msg;
 
-    setDev("dLight", tier>0, ["HIJAU","KUNING","OREN","MERAH"][tier]);
-    $("dLight").querySelector(".ic").style.filter = "none";
-    setDev("dSiren", tier>=sirenAt, tier>=sirenAt?"ON":"OFF");
-    setDev("dPump", tier>=2, tier>=2?"ON":"OFF");
-    setDev("dGate", tier>=3, tier>=3?"TUTUP":"BUKA");
-    setDev("dSms", tier>=1, tier>=1?"DIHANTAR":"OFF");
+    const lightLbl = ov.dLight===true ? "MERAH" : ["HIJAU","KUNING","OREN","MERAH"][tier];
+    setDev("dLight", tier>0, lightLbl, ov.dLight===false ? "OFF" : lightLbl);
+    $("dLight").querySelector(".ic").style.filter = ov.dLight===false ? "" : "none";
+    setDev("dSiren", tier>=sirenAt, "ON", "OFF");
+    setDev("dPump", tier>=2, "ON", "OFF");
+    setDev("dGate", tier>=3, "TUTUP", "BUKA");
+    setDev("dSms", tier>=1, "DIHANTAR", "OFF");
 
-    if (st.tick % 3 === 0) log("banjirwatch/taman-seri/sensor", JSON.stringify({paras_cm:Math.round(st.level),hujan_mmj:Math.round(st.rain)}));
+    if (st.tick % 3 === 0 && fromTick) log("banjirwatch/taman-seri/sensor", JSON.stringify({paras_cm:Math.round(st.level),hujan_mmj:Math.round(st.rain)}));
     if (tier !== st.tier){
-      if (st.tier !== -1) log("banjirwatch/taman-seri/amaran", JSON.stringify({tahap:L.n,siren:tier>=sirenAt?"ON":"OFF"}), tier>=2);
+      if (st.tier !== -1) log("banjirwatch/taman-seri/amaran", JSON.stringify({tahap:L.n,siren:$("dSiren").classList.contains("on")?"ON":"OFF"}), tier>=2);
       st.tier = tier;
     }
     drawChart(); drawScene(tier);
