@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BanjirWatch · Amaran Banjir IoT (Maya)</title>
+<meta name="description" content="Projek IoT 100% maya: sensor paras air & hujan, siren, lampu amaran dan dashboard live. Siap dengan panduan Cisco Packet Tracer & Wokwi.">
+<style>
+:root{
+  --bg:#0b1220;--panel:#111a2e;--panel2:#16213a;--line:#24324f;--text:#e7edf7;--muted:#93a3bf;
+  --ok:#22c55e;--waspada:#eab308;--amaran:#f97316;--bahaya:#ef4444;--water:#38bdf8;--accent:#a78bfa;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+a{color:var(--water)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(11,18,32,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:58px;gap:16px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px;text-decoration:none;color:var(--text)}
+.logo .drop{width:26px;height:26px}
+nav a{color:var(--muted);text-decoration:none;font-size:14px;margin-left:18px}
+nav a:hover{color:var(--text)}
+@media(max-width:640px){nav a:not(.cta){display:none}}
+.hero{padding:56px 0 28px}
+.hero h1{font-size:clamp(30px,5vw,52px);line-height:1.08;margin:0 0 14px;letter-spacing:-.03em}
+.hero h1 span{background:linear-gradient(90deg,var(--water),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:640px;font-size:17px;margin:0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--panel)}
+section{padding:28px 0}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;gap:16px}
+.dash{grid-template-columns:320px 1fr}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{margin:0 0 12px;font-size:15px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.ctrl{margin-bottom:18px}
+.ctrl label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.ctrl label b{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--water)}
+.mode{display:flex;background:var(--panel2);border-radius:10px;padding:4px;margin-bottom:16px}
+.mode button{flex:1;border:0;background:transparent;color:var(--muted);padding:8px;border-radius:8px;font-weight:600;cursor:pointer;font-size:14px}
+.mode button.on{background:var(--water);color:#04263a}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 12px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600}
+.btn:hover{border-color:var(--water)}
+.btn.warn{border-color:#7c2d12}
+.statusbar{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:var(--radius);border:1px solid var(--line);background:var(--panel);margin-bottom:16px;transition:background .4s,border-color .4s}
+.statusbar .dot{width:18px;height:18px;border-radius:50%;flex:none;box-shadow:0 0 0 6px rgba(255,255,255,.05)}
+.statusbar .lvl{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.statusbar .msg{color:var(--muted);font-size:14px}
+.statusbar.s1 .dot{background:var(--ok)} .statusbar.s1 .lvl{color:var(--ok)}
+.statusbar.s2{border-color:#713f12}.statusbar.s2 .dot{background:var(--waspada)}.statusbar.s2 .lvl{color:var(--waspada)}
+.statusbar.s3{border-color:#7c2d12;background:#1d1510}.statusbar.s3 .dot{background:var(--amaran)}.statusbar.s3 .lvl{color:var(--amaran)}
+.statusbar.s4{border-color:#7f1d1d;background:#220f12}.statusbar.s4 .dot{background:var(--bahaya);animation:pulse 1s infinite}.statusbar.s4 .lvl{color:var(--bahaya)}
+@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(239,68,68,.15)}}
+.kpis{grid-template-columns:repeat(4,1fr);margin-bottom:16px}
+@media(max-width:640px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi .v{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kpi .v small{font-size:14px;color:var(--muted);font-weight:600}
+.kpi .l{color:var(--muted);font-size:13px}
+.two{grid-template-columns:1.4fr 1fr}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+svg text{font-family:inherit}
+.act{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dev{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:13px}
+.dev .ic{font-size:26px;display:block;margin-bottom:4px;filter:grayscale(1) opacity(.45);transition:.3s}
+.dev .st{display:block;color:var(--muted);font-weight:700;margin-top:2px}
+.dev.on{border-color:var(--water)}
+.dev.on .ic{filter:none}
+.dev.on .st{color:var(--text)}
+.dev.siren.on .ic{animation:shake .4s infinite}
+@keyframes shake{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:#070c17;border:1px solid var(--line);border-radius:12px;padding:10px;height:220px;overflow:auto}
+.log div{white-space:nowrap;padding:2px 0;border-bottom:1px dashed #141d31}
+.log .t{color:#64748b}.log .tp{color:var(--accent)}.log .al{color:var(--amaran)}
+.arch{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px}
+.node{flex:1 1 150px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.node b{display:block;margin-bottom:4px}
+.node span{color:var(--muted);font-size:13px}
+.arrow{align-self:center;color:var(--muted);font-size:20px}
+@media(max-width:700px){.arrow{display:none}}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+.tabs button.on{background:var(--text);color:var(--bg)}
+.pane{display:none}.pane.on{display:block}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin-bottom:10px}
+pre{background:#070c17;border:1px solid var(--line);border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.5}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.pill{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:24px 0 40px;margin-top:20px}
+.note{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#"><svg class="drop" viewBox="0 0 24 24"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path fill="url(#g)" d="M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2z"/><path d="M8 15c1.3 1 2.7 1 4 0s2.7-1 4 0" stroke="#0b1220" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>BanjirWatch</a>
+  <nav><a href="#dashboard">Dashboard</a><a href="#cara">Cara ia jalan</a><a href="#panduan">Packet Tracer & Wokwi</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Air naik? <span>Siren bunyi dulu.</span></h1>
+    <p>BanjirWatch ni projek IoT amaran banjir yang 100% maya. Tak payah beli sensor: main slider, tekan "Ribut Datang", dan tengok sistem buat keputusan sendiri, macam IoT betul.</p>
+    <div class="chips"><span class="chip">Sensor paras air</span><span class="chip">Sensor hujan</span><span class="chip">Siren + lampu amaran</span><span class="chip">Pam air auto</span><span class="chip">Mesej ala MQTT</span><span class="chip">Cisco Packet Tracer</span><span class="chip">Wokwi ESP32</span></div>
+  </div>
+
+  <section id="dashboard">
+    <h2>Dashboard live · Taman Seri Sungai</h2>
+    <p class="sub">Data datang dari sensor simulasi setiap 1 saat. Mod Auto = cuaca bergerak sendiri. Mod Manual = kau yang kawal.</p>
+
+    <div class="statusbar s1" id="statusbar">
+      <div class="dot"></div>
+      <div><div class="lvl" id="lvl">NORMAL</div><div class="msg" id="msg">Air sungai ok. Chill je.</div></div>
+    </div>
+
+    <div class="grid dash">
+      <div class="card">
+        <h3>Panel sensor</h3>
+        <div class="mode"><button id="mAuto" class="on">Auto</button><button id="mMan">Manual</button></div>
+        <div class="ctrl">
+          <label>Hujan <b id="rainV">0 mm/j</b></label>
+          <input id="rain" type="range" min="0" max="80" value="6">
+        </div>
+        <div class="ctrl">
+          <label>Paras air <b id="lvlV">0 cm</b></label>
+          <input id="level" type="range" min="0" max="350" value="88">
+        </div>
+        <div class="ctrl">
+          <label>Had siren bunyi <b id="thrV">Amaran</b></label>
+          <select id="thr" class="btn" style="width:100%">
+            <option value="2">Waspada (150 cm)</option>
+            <option value="3" selected>Amaran (200 cm)</option>
+            <option value="4">Bahaya (250 cm)</option>
+          </select>
+        </div>
+        <div class="btns">
+          <button class="btn warn" id="storm">⛈️ Ribut datang</button>
+          <button class="btn" id="dry">☀️ Cuaca baik</button>
+          <button class="btn" id="reset">↺ Reset</button>
+        </div>
+        <p class="note" style="margin-top:14px">Sentuh slider paras air = auto tukar ke mod Manual.</p>
+      </div>
+
+      <div>
+        <div class="grid kpis">
+          <div class="card kpi"><div class="v" id="kLevel">0<small> cm</small></div><div class="l">Paras air</div></div>
+          <div class="card kpi"><div class="v" id="kRain">0<small> mm/j</small></div><div class="l">Hujan</div></div>
+          <div class="card kpi"><div class="v" id="kTrend">0<small> cm/min</small></div><div class="l">Kadar naik</div></div>
+          <div class="card kpi"><div class="v" id="kEta">–</div><div class="l">Masa ke Bahaya</div></div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h3>Paras air (60 saat terakhir)</h3>
+            <svg id="chart" viewBox="0 0 520 220" width="100%" role="img" aria-label="Graf paras air"></svg>
+          </div>
+          <div class="card">
+            <h3>Kawasan</h3>
+            <svg id="scene" viewBox="0 0 300 220" width="100%" role="img" aria-label="Gambar sungai dan rumah"></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid two" style="margin-top:16px">
+      <div class="card">
+        <h3>Aktuator (benda yang sistem kawal)</h3>
+        <div class="act">
+          <div class="dev" id="dLight"><span class="ic">🚦</span>Lampu amaran<span class="st" id="sLight">HIJAU</span></div>
+          <div class="dev siren" id="dSiren"><span class="ic">🚨</span>Siren<span class="st">OFF</span></div>
+          <div class="dev" id="dPump"><span class="ic">⚙️</span>Pam air<span class="st">OFF</span></div>
+          <div class="dev" id="dGate"><span class="ic">🚧</span>Palang jalan<span class="st">BUKA</span></div>
+          <div class="dev" id="dSms"><span class="ic">📲</span>Notifikasi<span class="st">OFF</span></div>
+          <div class="dev on" id="dNet"><span class="ic">📡</span>Gateway<span class="st">ONLINE</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Log mesej MQTT</h3>
+        <div class="log" id="log"></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Logik amaran</h2>
+    <p class="sub">Tahap ikut gaya amaran paras air JPS (Normal, Waspada, Amaran, Bahaya). Nombor cm ni contoh untuk projek je, bukan paras sebenar mana-mana sungai.</p>
+    <div class="card">
+      <table>
+        <tr><th>Tahap</th><th>Paras air</th><th>Apa sistem buat</th></tr>
+        <tr><td><span class="pill" style="background:var(--ok)"></span>Normal</td><td>&lt; 150 cm</td><td>Lampu hijau. Hantar data je.</td></tr>
+        <tr><td><span class="pill" style="background:var(--waspada)"></span>Waspada</td><td>150 – 199 cm</td><td>Lampu kuning. Notifikasi "bersedia".</td></tr>
+        <tr><td><span class="pill" style="background:var(--amaran)"></span>Amaran</td><td>200 – 249 cm</td><td>Lampu oren, pam air ON, siren ON (ikut had), notifikasi pindah barang.</td></tr>
+        <tr><td><span class="pill" style="background:var(--bahaya)"></span>Bahaya</td><td>≥ 250 cm</td><td>Lampu merah berkelip, siren ON, palang jalan TUTUP, arahan pindah ke PPS.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="cara">
+    <h2>Cara ia jalan</h2>
+    <p class="sub">Aliran sama macam sistem IoT betul. Bezanya, sensor dalam laman ni dibuat guna JavaScript.</p>
+    <div class="arch">
+      <div class="node"><b>1. Sensor</b><span>Ultrasonik ukur jarak ke permukaan air. Tolok hujan kira mm/jam.</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>2. Mikropengawal</b><span>ESP32 / MCU baca sensor tiap 1 s, tukar jadi JSON.</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>3. Gateway + broker</b><span>Hantar guna Wi-Fi ke broker MQTT (topik <code>banjirwatch/…</code>).</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>4. Logik / server</b><span>Banding dengan had: Normal → Bahaya. Kira kadar naik & ETA.</span></div>
+      <div class="arrow">→</div>
+      <div class="node"><b>5. Aktuator + dashboard</b><span>Siren, lampu, pam, palang, notifikasi. Dashboard tunjuk semua live.</span></div>
+    </div>
+  </section>
+
+  <section id="panduan">
+    <h2>Buat versi "hardware" maya</h2>
+    <p class="sub">Nak tunjuk kat lecturer yang kau faham networking + IoT? Buat salah satu (atau dua-dua) ni. Semua free.</p>
+    <div class="tabs"><button class="on" data-p="pt">Cisco Packet Tracer</button><button data-p="wk">Wokwi (ESP32)</button></div>
+
+    <div class="pane on card" id="pt">
+      <ol class="steps">
+        <li><b>Download Packet Tracer</b> percuma melalui Cisco Networking Academy (perlu daftar akaun NetAcad).</li>
+        <li><b>Letak peranti:</b> satu <i>Home Gateway</i> (atau router + <i>Server</i> dengan servis IoT dihidupkan), satu <i>Water Level Monitor</i>, satu <i>Siren</i>, satu atau dua <i>Light</i>, dan satu <i>Smartphone/Laptop</i> untuk pantau.</li>
+        <li><b>Sambung wayarles:</b> setiap peranti IoT, buka tab Config, set SSID ikut Home Gateway, dan pilih "IoT Server: Home Gateway".</li>
+        <li><b>Daftar peranti:</b> dari smartphone, buka browser ke alamat gateway (contoh 192.168.25.1), log masuk, pastikan semua peranti keluar dalam senarai.</li>
+        <li><b>Buat Conditions</b> (sama macam jadual logik atas):<br>
+          <code>IF Water Level Monitor level &gt; [had Amaran] THEN Siren ON, Light ON</code><br>
+          <code>IF Water Level Monitor level &lt;= [had Amaran] THEN Siren OFF, Light OFF</code></li>
+        <li><b>Uji:</b> tambah air guna <i>Water</i> dalam environment (atau tukar nilai sensor dengan Alt+klik) dan tengok siren hidup sendiri.</li>
+        <li><b>Bonus:</b> guna <i>MCU board</i> dengan script Python dalam Programming tab untuk tiru logik 4 tahap & kira kadar naik.</li>
+      </ol>
+      <p class="note">Nama menu boleh berbeza sikit ikut versi Packet Tracer. Kalau tak jumpa, cari dalam kategori "End Devices → Home / Smart City".</p>
+    </div>
+
+    <div class="pane card" id="wk">
+      <ol class="steps">
+        <li>Buka <a href="https://wokwi.com" target="_blank" rel="noopener">wokwi.com</a> → New Project → <b>ESP32 (MicroPython)</b>.</li>
+        <li>Tambah <b>HC-SR04</b> (sensor ultrasonik), <b>LED</b> merah + hijau, dan <b>buzzer</b> (ganti siren).</li>
+        <li>Sambung: TRIG → GPIO 5, ECHO → GPIO 18, LED merah → GPIO 2, LED hijau → GPIO 4, buzzer → GPIO 15.</li>
+        <li>Paste kod bawah. Klik sensor masa simulasi untuk ubah jarak (macam air naik/turun).</li>
+        <li>Tengok data masuk guna MQTT client web (contoh HiveMQ WebSocket client) pada topik <code>banjirwatch/taman-seri/paras_air</code>.</li>
+      </ol>
+<pre><code>import network, time, ujson
+from machine import Pin, time_pulse_us
+from umqtt.simple import MQTTClient
+
+TINGGI_TEBING = 400            # cm, jarak sensor ke dasar sungai
+trig, echo = Pin(5, Pin.OUT), Pin(18, Pin.IN)
+merah, hijau, buzzer = Pin(2, Pin.OUT), Pin(4, Pin.OUT), Pin(15, Pin.OUT)
+
+wifi = network.WLAN(network.STA_IF); wifi.active(True)
+wifi.connect("Wokwi-GUEST", "")
+while not wifi.isconnected(): time.sleep(0.2)
+mq = MQTTClient("banjirwatch-01", "broker.hivemq.com"); mq.connect()
+
+def jarak_cm():
+    trig.off(); time.sleep_us(2); trig.on(); time.sleep_us(10); trig.off()
+    return time_pulse_us(echo, 1, 30000) / 58
+
+def tahap(p):
+    return "BAHAYA" if p >= 250 else "AMARAN" if p >= 200 else "WASPADA" if p >= 150 else "NORMAL"
+
+while True:
+    paras = max(0, TINGGI_TEBING - jarak_cm())
+    t = tahap(paras)
+    bahaya = t in ("AMARAN", "BAHAYA")
+    merah.value(bahaya); hijau.value(not bahaya); buzzer.value(t == "BAHAYA")
+    mq.publish(b"banjirwatch/taman-seri/paras_air",
+               ujson.dumps({"cm": round(paras), "tahap": t}))
+    time.sleep(1)</code></pre>
+      <p class="note">Broker HiveMQ awam ni untuk belajar je, semua orang boleh baca topik tu. Jangan hantar data peribadi.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Idea upgrade</h2>
+    <div class="grid kpis">
+      <div class="card"><b>Data betul</b><p class="note">Tarik bacaan paras air sebenar dari portal Public Infobanjir JPS.</p></div>
+      <div class="card"><b>Telegram bot</b><p class="note">Hantar amaran terus ke group taman bila tahap Amaran.</p></div>
+      <div class="card"><b>Peta PPS</b><p class="note">Tunjuk pusat pemindahan terdekat bila Bahaya.</p></div>
+      <div class="card"><b>Ramalan</b><p class="note">Guna trend hujan untuk agak bila air sampai Bahaya.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">BanjirWatch · projek pembelajaran IoT oleh Akmal Zuhair. Semua data dalam laman ni simulasi, bukan amaran banjir sebenar. Untuk amaran rasmi, rujuk <a href="https://publicinfobanjir.water.gov.my" target="_blank" rel="noopener">Public Infobanjir (JPS)</a>.</div></footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const LV = [
+    {n:"NORMAL", c:"#22c55e", min:0,   msg:"Air sungai ok. Chill je."},
+    {n:"WASPADA",c:"#eab308", min:150, msg:"Air makin naik. Pantau & bersedia."},
+    {n:"AMARAN", c:"#f97316", min:200, msg:"Angkat barang ke tempat tinggi. Pam air dah ON."},
+    {n:"BAHAYA", c:"#ef4444", min:250, msg:"PINDAH SEKARANG ke PPS terdekat. Jalan ditutup."}
+  ];
+  const MAX = 350, BAHAYA = 250;
+  const st = {mode:"auto", level:88, rain:6, target:6, hist:[], tier:-1, tick:0};
+  for (let i=0;i<60;i++) st.hist.push(st.level);
+
+  const tierOf = p => p>=250?3:p>=200?2:p>=150?1:0;
+
+  // log
+  const logEl = $("log");
+  function log(topic, payload, alert){
+    const d = document.createElement("div");
+    const t = new Date().toLocaleTimeString("ms-MY",{hour12:false});
+    d.innerHTML = `<span class="t">${t}</span> <span class="tp">${topic}</span> <span class="${alert?'al':''}">${payload}</span>`;
+    logEl.prepend(d);
+    while (logEl.children.length > 80) logEl.lastChild.remove();
+  }
+
+  // mode
+  function setMode(m){ st.mode=m; $("mAuto").classList.toggle("on",m==="auto"); $("mMan").classList.toggle("on",m==="manual"); }
+  $("mAuto").onclick = () => setMode("auto");
+  $("mMan").onclick = () => setMode("manual");
+  $("rain").oninput = e => { st.rain = st.target = +e.target.value; };
+  $("level").oninput = e => { setMode("manual"); st.level = +e.target.value; };
+  $("storm").onclick = () => { setMode("auto"); st.target = 70; log("banjirwatch/cuaca","{\"event\":\"ribut\",\"hujan\":\"lebat\"}",true); };
+  $("dry").onclick = () => { setMode("auto"); st.target = 0; log("banjirwatch/cuaca","{\"event\":\"cerah\"}"); };
+  $("reset").onclick = () => { setMode("auto"); st.level=88; st.rain=st.target=6; st.hist=st.hist.map(()=>88); st.tick=0; };
+  $("thr").onchange = () => { $("thrV").textContent = $("thr").selectedOptions[0].text.split(" ")[0]; st.tier=-1; };
+
+  // chart
+  const chart = $("chart"), W=520, H=220, pl=36, pr=8, pt=10, pb=22;
+  const y = v => pt + (H-pt-pb) * (1 - v/MAX);
+  function drawChart(){
+    const n = st.hist.length, x = i => pl + (W-pl-pr)*i/(n-1);
+    let s = "";
+    [[150,LV[1].c],[200,LV[2].c],[250,LV[3].c]].forEach(([v,c])=>{
+      s += `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-dasharray="4 4" opacity=".55"/>`;
+      s += `<text x="${W-pr}" y="${y(v)-4}" fill="${c}" font-size="10" text-anchor="end" opacity=".9">${v} cm</text>`;
+    });
+    [0,100,200,300].forEach(v=> s += `<text x="${pl-6}" y="${y(v)+4}" fill="#64748b" font-size="10" text-anchor="end">${v}</text>`);
+    s += `<text x="${pl}" y="${H-4}" fill="#64748b" font-size="10">-60 s</text><text x="${W-pr}" y="${H-4}" fill="#64748b" font-size="10" text-anchor="end">sekarang</text>`;
+    const pts = st.hist.map((v,i)=>`${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    s += `<polygon points="${pl},${y(0)} ${pts} ${W-pr},${y(0)}" fill="#38bdf8" opacity=".12"/>`;
+    s += `<polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const last = st.hist[n-1];
+    s += `<circle cx="${x(n-1)}" cy="${y(last)}" r="4.5" fill="${LV[tierOf(last)].c}"/>`;
+    chart.innerHTML = s;
+  }
+
+  // scene
+  const scene = $("scene");
+  function drawScene(tier){
+    const lvlY = 200 - (st.level/MAX)*170; // water surface y
+    const drops = Math.round(st.rain/4);
+    let r = "";
+    for (let i=0;i<drops;i++){ const xx=(i*37+st.tick*13)%300, yy=(i*53+st.tick*29)%110; r += `<line x1="${xx}" y1="${yy}" x2="${xx-3}" y2="${yy+9}" stroke="#7dd3fc" opacity=".6"/>`; }
+    const lc = LV[tier].c, blink = tier===3 && st.tick%2;
+    scene.innerHTML = `
+      <rect width="300" height="220" fill="#0e1628"/>
+      ${r}
+      <path d="M0 200 L0 120 L70 120 L110 200 Z" fill="#1f2a44"/>
+      <path d="M300 200 L300 110 L190 110 L160 200 Z" fill="#1f2a44"/>
+      <g transform="translate(215 70)"><rect width="50" height="40" fill="#334155"/><path d="M-6 0 L25 -22 L56 0Z" fill="#475569"/><rect x="18" y="18" width="14" height="22" fill="#1e293b"/></g>
+      <g transform="translate(18 82)"><rect width="38" height="38" fill="#334155"/><path d="M-5 0 L19 -18 L43 0Z" fill="#475569"/></g>
+      <rect x="0" y="${lvlY}" width="300" height="${220-lvlY}" fill="#38bdf8" opacity=".55"/>
+      <line x1="140" y1="30" x2="140" y2="205" stroke="#64748b" stroke-width="2"/>
+      <rect x="132" y="22" width="16" height="10" rx="2" fill="#a78bfa"/>
+      <text x="152" y="31" fill="#cbd5e1" font-size="9">sensor</text>
+      <line x1="140" y1="32" x2="140" y2="${lvlY}" stroke="#a78bfa" stroke-dasharray="2 3"/>
+      <circle cx="285" cy="20" r="8" fill="${blink?'#1e293b':lc}"/>
+      <text x="8" y="214" fill="#e2e8f0" font-size="11" font-weight="700">${Math.round(st.level)} cm</text>`;
+  }
+
+  function setDev(id, on, label){ const d=$(id); d.classList.toggle("on",on); d.querySelector(".st").textContent=label; }
+
+  function step(){
+    st.tick++;
+    if (st.mode === "auto"){
+      st.rain += (st.target - st.rain)*0.15 + (Math.random()-.5)*2;
+      st.rain = Math.max(0, Math.min(80, st.rain));
+      const pumpOn = st.level >= 200;
+      st.level += st.rain*0.08 - (st.level-40)*0.01 - (pumpOn?1.5:0) + (Math.random()-.5)*0.6;
+      st.level = Math.max(40, Math.min(MAX, st.level));
+      $("rain").value = Math.round(st.rain);
+      $("level").value = Math.round(st.level);
+    }
+    st.hist.push(st.level); st.hist.shift();
+
+    const tier = tierOf(st.level), L = LV[tier];
+    const rate = st.tick < 10 ? 0 : (st.hist[59]-st.hist[49])*6; // cm/min from last 10 s
+    const sirenAt = +$("thr").value - 1;
+
+    $("rainV").textContent = Math.round(st.rain)+" mm/j";
+    $("lvlV").textContent = Math.round(st.level)+" cm";
+    $("kLevel").innerHTML = Math.round(st.level)+"<small> cm</small>";
+    $("kRain").innerHTML = Math.round(st.rain)+"<small> mm/j</small>";
+    $("kTrend").innerHTML = (rate>0?"+":"")+rate.toFixed(0)+"<small> cm/min</small>";
+    $("kEta").textContent = st.level>=BAHAYA ? "Sekarang" : rate>1 ? Math.ceil((BAHAYA-st.level)/rate)+" min" : "–";
+
+    const sb = $("statusbar"); sb.className = "statusbar s"+(tier+1);
+    $("lvl").textContent = L.n; $("msg").textContent = L.msg;
+
+    setDev("dLight", tier>0, ["HIJAU","KUNING","OREN","MERAH"][tier]);
+    $("dLight").querySelector(".ic").style.filter = "none";
+    setDev("dSiren", tier>=sirenAt, tier>=sirenAt?"ON":"OFF");
+    setDev("dPump", tier>=2, tier>=2?"ON":"OFF");
+    setDev("dGate", tier>=3, tier>=3?"TUTUP":"BUKA");
+    setDev("dSms", tier>=1, tier>=1?"DIHANTAR":"OFF");
+
+    if (st.tick % 3 === 0) log("banjirwatch/taman-seri/sensor", JSON.stringify({paras_cm:Math.round(st.level),hujan_mmj:Math.round(st.rain)}));
+    if (tier !== st.tier){
+      if (st.tier !== -1) log("banjirwatch/taman-seri/amaran", JSON.stringify({tahap:L.n,siren:tier>=sirenAt?"ON":"OFF"}), tier>=2);
+      st.tier = tier;
+    }
+    drawChart(); drawScene(tier);
+  }
+
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("on",p.id===b.dataset.p));
+  });
+
+  log("banjirwatch/gateway","{\"status\":\"online\"}");
+  step(); setInterval(step, 1000);
+})();
+</script>
+</body>
+</html>
